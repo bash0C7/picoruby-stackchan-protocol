@@ -27,8 +27,7 @@ The gem name on-device strips `picoruby-` and keeps hyphens. Underscored form
   `LoadError` on device.
 - No `defined?`, `Hash#fetch`, `String#reverse`, `String#rjust`, inline `rescue`,
   `proc`, `lambda`.
-- No cross-gem requires in `mrblib/` — dependencies (`picoruby-ili9342`,
-  `picoruby-stackchan-led`) are declared in `mrbgem.rake` only.
+- No cross-gem requires in `mrblib/` — this gem has no runtime dependencies.
 
 ## Host test
 
@@ -38,18 +37,14 @@ bundle exec rake test     # 12 tests, 14 assertions, 0 failures
 
 Test files:
 - `test/frame_parser_test.rb` — tests `StackchanProtocol::FrameParser` directly
-- `test/fake_display.rb`, `test/fake_led.rb`, `test/fake_stdio.rb` — mock objects
-  required by `test_helper.rb` (kept for completeness; FrameParser itself does not
-  use display/LED/stdio)
 
 The contract test (`test_dispatcher_frame_contract.rb`) is NOT in this gem — it
 depends on `application.rb` via `RubyClassExtract` and lives in the monorepo.
 
 ## mrbgem dependencies
 
-Declared in `mrbgem.rake`:
-- `picoruby-ili9342`
-- `picoruby-stackchan-led`
+`FrameParser` has no runtime gem dependencies. Only `picoruby-picotest` is
+declared as a test dependency in `mrbgem.rake`.
 
 ## Commit conventions
 

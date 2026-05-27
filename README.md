@@ -31,8 +31,7 @@ parser.feed("2>")       # => [{"F" => "2"}]
 # Multiple frames in one chunk:
 parser.feed("<F:1><F:2>")  # => [{"F" => "1"}, {"F" => "2"}]
 
-# Malformed frames (no colon, empty body) are silently skipped.
-# The parse error count is available for diagnostics:
+# Malformed frames (no colon, empty body) are skipped and counted in parse_error_count:
 parser.parse_error_count   # => Integer
 ```
 
@@ -40,10 +39,9 @@ parser.parse_error_count   # => Integer
 
 ## Dependencies
 
-- `picoruby-ili9342` — provides `ILI9342::Color` constants (used by consumer code)
-- `picoruby-stackchan-led` — LED driver (used by consumer code)
+`FrameParser` has **no runtime gem dependencies** — it is pure Ruby with no display, LED, or protocol driver imports.
 
-Both are declared as mrbgem dependencies so they are available to consumer application code on device.
+The consuming StackChan application that uses parsed frames to drive Face/Dispatcher logic separately depends on `picoruby-ili9342` and `picoruby-stackchan-led` for rendering and LED output. Those are **not** dependencies of this gem; add them directly in the consuming application's build config.
 
 ## Installation
 
@@ -51,8 +49,9 @@ In your `build_config` for R2P2-ESP32:
 
 ```ruby
 conf.gem github: 'bash0C7/picoruby-stackchan-protocol'
-conf.gem github: 'bash0C7/picoruby-ili9342'        # dependency
-conf.gem github: 'bash0C7/picoruby-stackchan-led'  # dependency
+# picoruby-ili9342 and picoruby-stackchan-led are NOT pulled in by this gem.
+# Add them separately in your application build config if your Face/Dispatcher
+# logic needs them.
 ```
 
 ## On-device usage
@@ -73,6 +72,8 @@ end
 ```
 
 Note: on-device `require` uses the gem name with `picoruby-` prefix stripped and hyphens preserved: `require 'stackchan-protocol'` (NOT `stackchan_protocol`).
+
+In the StackChan application, the input chunk comes from the BLE NUS RX buffer rather than `$stdin` — `FrameParser` is source-agnostic and accepts any string chunk.
 
 ## Host tests
 
