@@ -32,7 +32,7 @@ The gem name on-device strips `picoruby-` and keeps hyphens. Underscored form
 ## Host test
 
 ```bash
-bundle exec rake test     # 12 tests, 14 assertions, 0 failures
+bundle exec rake test
 ```
 
 Test files:
@@ -51,3 +51,6 @@ declared as a test dependency in `mrbgem.rake`.
 - Conventional Commits (feat / fix / docs / chore / test)
 - English commit messages only
 - Local commits are fine without push confirmation; push/PR requires user approval
+- No comments in code. Code carries How, tests carry What (the test name), commit
+  messages carry Why. Keep only what the toolchain reads (magic comments, type
+  annotations, rigor/steep directives).
