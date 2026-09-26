@@ -2,30 +2,23 @@ module StackchanProtocol
   class FrameParser
     MAX_BUFFER = 4096
 
-    attr_reader :parse_error_count
-
     def initialize
       @buffer = String.new
-      @parse_error_count = 0
     end
 
     def feed(chunk)
       @buffer << chunk
-      if @buffer.bytesize > MAX_BUFFER
-        @buffer = @buffer[(@buffer.bytesize - MAX_BUFFER), MAX_BUFFER]
+      if @buffer.size > MAX_BUFFER
+        @buffer = @buffer[(@buffer.size - MAX_BUFFER), MAX_BUFFER]
       end
       frames = []
       while (s = @buffer.index('<'))
         e = @buffer.index('>', s)
         break unless e
         raw = @buffer[s, e - s + 1]
-        @buffer = @buffer[(e + 1), @buffer.bytesize - (e + 1)] || ""
+        @buffer = @buffer[(e + 1), @buffer.size - (e + 1)]
         decoded = decode(raw)
-        if decoded
-          frames << decoded
-        else
-          @parse_error_count += 1
-        end
+        frames << decoded if decoded
       end
       frames
     end
@@ -33,9 +26,8 @@ module StackchanProtocol
     private
 
     def decode(raw)
-      return nil if raw.bytesize < 3
-      body = raw[1, raw.bytesize - 2]
-      return nil if body.nil? || body.empty?
+      return nil if raw.size < 3
+      body = raw[1, raw.size - 2]
       h = {}
       body.split(',').each do |pair|
         kv = pair.split(':', 2)

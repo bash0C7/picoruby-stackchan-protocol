@@ -24,6 +24,18 @@ class FrameParserBasicTest < Test::Unit::TestCase
     p = StackchanProtocol::FrameParser.new
     assert_equal [], p.feed("garbage")
   end
+
+  def test_decodes_multibyte_text_followed_by_key
+    p = StackchanProtocol::FrameParser.new
+    frames = p.feed("<F:2,text:こんにちは>\n")
+    assert_equal [{ "F" => "2", "text" => "こんにちは" }], frames
+  end
+
+  def test_decodes_multibyte_text_before_key
+    p = StackchanProtocol::FrameParser.new
+    frames = p.feed("<text:あ,F:1>\n")
+    assert_equal [{ "text" => "あ", "F" => "1" }], frames
+  end
 end
 
 class FrameParserPartialTest < Test::Unit::TestCase
@@ -57,17 +69,14 @@ class FrameParserMultiTest < Test::Unit::TestCase
 end
 
 class FrameParserErrorTest < Test::Unit::TestCase
-  def test_empty_frame_increments_error_count
+  def test_empty_frame_yields_no_frames
     p = StackchanProtocol::FrameParser.new
-    p.feed("<>")
-    assert_equal 1, p.parse_error_count
+    assert_equal [], p.feed("<>")
   end
 
-  def test_no_colon_in_pair_skipped
+  def test_no_colon_in_pair_yields_no_frames
     p = StackchanProtocol::FrameParser.new
     frames = p.feed("<XYZ>")
-    # XYZ has no colon -> skipped pair -> empty hash -> nil decoded -> error
-    assert_equal 1, p.parse_error_count
     assert_equal [], frames
   end
 
@@ -83,7 +92,6 @@ class FrameParserBufferOverflowTest < Test::Unit::TestCase
     p = StackchanProtocol::FrameParser.new
     big = "X" * 5000
     p.feed(big)
-    # The buffer should be trimmed; subsequent valid frame should still parse.
     frames = p.feed("<F:1>")
     assert_equal [{ "F" => "1" }], frames
   end
